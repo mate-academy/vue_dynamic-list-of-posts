@@ -6,24 +6,32 @@ const emit = defineEmits(['create', 'cancel'])
 
 const title = ref('')
 const body = ref('')
+const errorMessage = ref('')
 
 function handleSubmit() {
+  const trimmedTitle = title.value.trim()
+  const trimmedBody = body.value.trim()
+
+  errorMessage.value = ''
+
+  if (!trimmedTitle || !trimmedBody) {
+    errorMessage.value = 'Title and body are required.'
+    return
+  }
+
   emit('create', {
-    title: title.value.trim(),
-    body: body.value.trim(),
+    title: trimmedTitle,
+    body: trimmedBody,
   })
 }
 </script>
 
 <template>
-  <form class="box" @submit.prevent="handleSubmit">
+  <form class="box" @submit.prevent="handleSubmit" novalidate>
     <h2 class="title is-4">Create a post</h2>
 
     <div class="field">
-      <label class="label" for="post-title">
-        Title
-      </label>
-
+      <label class="label" for="post-title">Title</label>
       <div class="control">
         <input
           id="post-title"
@@ -37,10 +45,7 @@ function handleSubmit() {
     </div>
 
     <div class="field">
-      <label class="label" for="post-body">
-        Body
-      </label>
-
+      <label class="label" for="post-body">Body</label>
       <div class="control">
         <textarea
           id="post-body"
@@ -51,6 +56,10 @@ function handleSubmit() {
         ></textarea>
       </div>
     </div>
+
+    <p v-if="errorMessage" class="help is-danger mb-3">
+      {{ errorMessage }}
+    </p>
 
     <div class="field is-grouped">
       <div class="control">

@@ -19,17 +19,21 @@ const errors = ref({})
 function handleSubmit() {
   errors.value = {}
 
-  if (!name.value.trim()) {
+  const trimmedName = name.value.trim()
+  const trimmedEmail = email.value.trim()
+  const trimmedBody = body.value.trim()
+
+  if (!trimmedName) {
     errors.value.name = 'Name is required.'
   }
 
-  if (!email.value.trim()) {
+  if (!trimmedEmail) {
     errors.value.email = 'Email is required.'
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
     errors.value.email = 'Enter a valid email.'
   }
 
-  if (!body.value.trim()) {
+  if (!trimmedBody) {
     errors.value.body = 'Comment is required.'
   }
 
@@ -38,9 +42,9 @@ function handleSubmit() {
   }
 
   emit('submit', {
-    name: name.value.trim(),
-    email: email.value.trim(),
-    body: body.value.trim(),
+    name: trimmedName,
+    email: trimmedEmail,
+    body: trimmedBody,
   })
 }
 
@@ -64,11 +68,12 @@ defineExpose({ resetBody })
 </script>
 
 <template>
-  <form class="box" @submit.prevent="handleSubmit">
+  <form class="box" @submit.prevent="handleSubmit" novalidate>
     <h3 class="title is-5">Write a comment</h3>
 
     <div class="field">
       <label class="label" for="comment-name">Name</label>
+
       <div class="control">
         <input
           id="comment-name"
@@ -79,6 +84,7 @@ defineExpose({ resetBody })
           @input="clearError('name')"
         />
       </div>
+
       <p v-if="errors.name" class="help is-danger">
         {{ errors.name }}
       </p>
@@ -86,6 +92,7 @@ defineExpose({ resetBody })
 
     <div class="field">
       <label class="label" for="comment-email">Email</label>
+
       <div class="control">
         <input
           id="comment-email"
@@ -96,6 +103,7 @@ defineExpose({ resetBody })
           @input="clearError('email')"
         />
       </div>
+
       <p v-if="errors.email" class="help is-danger">
         {{ errors.email }}
       </p>
@@ -103,6 +111,7 @@ defineExpose({ resetBody })
 
     <div class="field">
       <label class="label" for="comment-body">Comment</label>
+
       <div class="control">
         <textarea
           id="comment-body"
@@ -112,6 +121,7 @@ defineExpose({ resetBody })
           @input="clearError('body')"
         ></textarea>
       </div>
+
       <p v-if="errors.body" class="help is-danger">
         {{ errors.body }}
       </p>

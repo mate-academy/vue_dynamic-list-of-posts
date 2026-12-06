@@ -25,9 +25,9 @@ const isCreating = ref(false)
 const isUpdating = ref(false)
 const isDeleting = ref(false)
 
-const showAddForm = ref(false)
 const selectedPost = ref(null)
 const editingPost = ref(null)
+const sidebarMode = ref('')
 
 const errorMessage = ref('')
 const createError = ref('')
@@ -48,6 +48,13 @@ async function loadPosts() {
   }
 }
 
+function openCreateSidebar() {
+  selectedPost.value = null
+  editingPost.value = null
+  sidebarMode.value = 'create'
+  createError.value = ''
+}
+
 async function handleCreate(postData) {
   createError.value = ''
   isCreating.value = true
@@ -60,7 +67,9 @@ async function handleCreate(postData) {
     })
 
     posts.value.push(newPost)
-    showAddForm.value = false
+    editingPost.value = null
+    selectedPost.value = newPost
+    sidebarMode.value = 'details'
   } catch (error) {
     createError.value = 'Unable to create post. Please try again.'
     console.error(error)
@@ -70,20 +79,29 @@ async function handleCreate(postData) {
 }
 
 function openPost(post) {
+  editingPost.value = null
   selectedPost.value = post
+  sidebarMode.value = 'details'
 }
 
-function closePost() {
+function closeSidebar() {
   selectedPost.value = null
+  editingPost.value = null
+  sidebarMode.value = ''
 }
 
 function handleEdit(post) {
   editingPost.value = post
   selectedPost.value = null
+  sidebarMode.value = 'edit'
   updateError.value = ''
 }
 
 async function handleSave(postData) {
+  if (!editingPost.value) {
+    return
+  }
+
   updateError.value = ''
   isUpdating.value = true
 
@@ -102,6 +120,8 @@ async function handleSave(postData) {
     }
 
     editingPost.value = null
+    selectedPost.value = updatedPost
+    sidebarMode.value = 'details'
   } catch (error) {
     updateError.value = 'Unable to update post. Please try again.'
     console.error(error)
@@ -118,7 +138,7 @@ async function handleDelete(postId) {
     await deleteData(`/posts/${postId}`)
 
     posts.value = posts.value.filter(post => post.id !== postId)
-    selectedPost.value = null
+    closeSidebar()
   } catch (error) {
     deleteError.value = 'Unable to delete post. Please try again.'
     console.error(error)
@@ -137,17 +157,11 @@ onMounted(loadPosts)
 
       <button
         class="button is-primary"
-        @click="showAddForm = true"
+        @click="openCreateSidebar"
       >
         Add New Post
       </button>
     </div>
-
-    <AddPostForm
-      v-if="showAddForm"
-      @create="handleCreate"
-      @cancel="showAddForm = false"
-    />
 
     <div v-if="createError" class="notification is-danger">
       {{ createError }}
@@ -161,11 +175,7 @@ onMounted(loadPosts)
       {{ deleteError }}
     </div>
 
-    <div v-if="isCreating" class="notification is-info">
-      Creating post...
-    </div>
-
-    <div v-if="isUpdating || isDeleting" class="notification is-info">
+    <div v-if="isCreating || isUpdating || isDeleting" class="notification is-info">
       Please wait...
     </div>
 
@@ -208,19 +218,79 @@ onMounted(loadPosts)
       </tbody>
     </table>
 
+    <aside
+      v-if="sidebarMode === 'create'"
+      class="Sidebar Sidebar--open"
+    >
+      <div class="Sidebar__content">
+        <header class="is-flex is-justify-content-space-between mb-4">
+          <h2 class="title is-4">New post</h2>
+          <button
+            class="delete"
+            aria-label="Close sidebar"
+            @click="closeSidebar"
+          ></button>
+        </header>
+
+        <AddPostForm
+          @create="handleCreate"
+          @cancel="closeSidebar"
+        />
+      </div>
+    </aside>
+
     <PostSidebar
-      v-if="selectedPost"
+      v-if="sidebarMode === 'details' && selectedPost"
       :post="selectedPost"
-      @close="closePost"
+      @close="closeSidebar"
       @edit="handleEdit"
       @delete="handleDelete"
     />
 
-    <EditPostForm
-      v-if="editingPost"
-      :post="editingPost"
-      @save="handleSave"
-      @cancel="editingPost = null"
-    />
+    <aside
+      v-if="sidebarMode === 'edit' && editingPost"
+      class="Sidebar Sidebar--open"
+    >
+      <div class="Sidebar__content">
+        <header class="is-flex is-justify-content-space-between mb-4">
+          <h2 class="title is-4">Edit post</h2>
+          <button
+            class="delete"
+            aria-label="Close sidebar"
+            @click="closeSidebar"
+          ></button>
+        </header>
+
+        <EditPostForm
+          :post="editingPost"
+          @save="handleSave"
+          @cancel="openPost(editingPost)"
+        />
+      </div>
+    </aside>
   </section>
 </template>
+
+<style scoped>
+.Sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 40;
+  width: min(600px, 100%);
+  height: 100vh;
+  overflow-y: auto;
+  background-color: #fff;
+  box-shadow: -4px 0 16px rgb(0 0 0 / 15%);
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+
+.Sidebar--open {
+  transform: translateX(0);
+}
+
+.Sidebar__content {
+  padding: 24px;
+}
+</style>
