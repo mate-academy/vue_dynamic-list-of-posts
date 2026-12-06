@@ -159,7 +159,7 @@ onMounted(loadPosts)
         class="button is-primary"
         @click="openCreateSidebar"
       >
-        Add New Post
+        Create new post
       </button>
     </div>
 

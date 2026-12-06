@@ -8,6 +8,7 @@ import {
 } from '../api'
 
 import CommentForm from './CommentForm.vue'
+import Loader from './Loader.vue'
 
 const props = defineProps({
   post: {
@@ -156,9 +157,7 @@ watch(
       <h3 class="title is-5">Comments</h3>
 
       <div v-if="isLoading" class="has-text-centered p-4">
-        <button class="button is-loading is-white">
-          Loading
-        </button>
+        <Loader />
       </div>
 
       <div v-else-if="errorMessage" class="notification is-danger">
@@ -212,7 +211,7 @@ watch(
           ref="commentForm"
           :is-loading="isAddingComment"
           @submit="addComment"
-          @cancel="showCommentForm = false"
+          @cancel="showCommentForm = true"
         />
 
         <div
